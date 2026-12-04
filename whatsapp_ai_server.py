@@ -918,6 +918,80 @@ def flutterwave_api_call(path, method="GET", payload=None):
         return json.loads(response.read().decode("utf-8"))
 
 
+
+PAYSTACK_SECRET_KEY = os.environ.get("PAYSTACK_SECRET_KEY", "").strip()
+
+def paystack_api_call(endpoint, method="GET", payload=None):
+    import json, urllib.request
+    url = f"https://paystack.co{endpoint.lstrip('/')}"
+    data = json.dumps(payload).encode("utf-8") if payload is not None else None
+    req = urllib.request.Request(
+        url,
+        data=data,
+        method=method,
+        headers={
+            "Authorization": f"Bearer {PAYSTACK_SECRET_KEY}",
+            "Content-Type": "application/json",
+            "User-Agent": "MOPOLEE-Cinema/1.0",
+        },
+    )
+    with urllib.request.urlopen(req, timeout=20) as resp:
+        return json.loads(resp.read().decode("utf-8"))
+
+@app.route("/payments/paystack/return")
+def paystack_payment_return():
+    reference = (request.args.get("reference") or request.args.get("trxref") or "").strip()
+    if not reference:
+        return redirect("/?movie_payment=failed")
+    with get_db_connection() as connection:
+        payment = connection.execute(
+            "SELECT user_id, film_slug, amount, currency, status, transaction_id FROM cinema_payments WHERE tx_ref = ?",
+            (reference,),
+        ).fetchone()
+    if payment is None:
+        return redirect("/?movie_payment=failed")
+    if payment["status"] == "verified":
+        return redirect("/?movie_payment=success")
+    if payment["status"] != "pending":
+        return redirect("/?movie_payment=failed")
+    try:
+        result = paystack_api_call(f"transaction/verify/{reference}")
+        data = result.get("data") or {}
+        tx_id = str(data.get("id") or reference)
+        valid_payment = (
+            result.get("status") is True
+            and data.get("status") == "success"
+            and str(data.get("reference") or "") == reference
+            and str(data.get("currency") or "").upper() == "NGN"
+            and int(data.get("amount") or 0) == int(payment["amount"]) * 100
+        )
+        if not valid_payment:
+            return redirect("/?movie_payment=failed")
+        with get_db_connection() as connection:
+            updated = connection.execute(
+                """UPDATE cinema_payments
+                   SET status = 'verified', transaction_id = ?, verified_at = CURRENT_TIMESTAMP
+                   WHERE tx_ref = ? AND user_id = ? AND status = 'pending'""",
+                (tx_id, reference, payment["user_id"]),
+            )
+            if updated.rowcount != 1:
+                current = connection.execute(
+                    "SELECT status FROM cinema_payments WHERE tx_ref = ? AND user_id = ?",
+                    (reference, payment["user_id"]),
+                ).fetchone()
+                if current and current["status"] == "verified":
+                    return redirect("/?movie_payment=success")
+                return redirect("/?movie_payment=failed")
+            connection.execute(
+                """INSERT INTO cinema_entitlements (user_id, film_slug, payment_tx_ref)
+                   VALUES (?, ?, ?) ON CONFLICT(user_id, film_slug) DO NOTHING""",
+                (payment["user_id"], payment["film_slug"], reference),
+            )
+        return redirect("/?movie_payment=success")
+    except Exception:
+        app.logger.exception("Paystack transaction verification failed.")
+        return redirect("/?movie_payment=pending")
+
 @app.route("/api/cinema/night-of-living-dead/checkout", methods=["POST"])
 def night_of_living_dead_checkout():
     user, error = cinema_current_user()
@@ -925,8 +999,8 @@ def night_of_living_dead_checkout():
         return error
     if not valid_csrf_token():
         return cinema_api_error("Your session expired. Reload the page and try again.", 400)
-    if not FLW_SECRET_KEY:
-        app.logger.error("Flutterwave secret key is not configured.")
+    if not PAYSTACK_SECRET_KEY and not FLW_SECRET_KEY:
+        app.logger.error("Neither Paystack nor Flutterwave secret key is configured.")
         return cinema_api_error("Movie checkout is temporarily unavailable.", 503)
 
     email = (user["email"] or "").strip()
@@ -947,6 +1021,35 @@ def night_of_living_dead_checkout():
 
     forwarded_scheme = request.headers.get("X-Forwarded-Proto", "https").split(",")[0].strip()
     redirect_url = f"{forwarded_scheme}://{request.host}/payments/flutterwave/return"
+
+    if PAYSTACK_SECRET_KEY:
+        callback_url = f"{forwarded_scheme}://{request.host}/payments/paystack/return"
+        ps_payload = {
+            "email": email,
+            "amount": int(amount) * 100,
+            "currency": "NGN",
+            "reference": tx_ref,
+            "callback_url": callback_url,
+            "metadata": {
+                "user_id": str(user["id"]),
+                "film_slug": film_slug,
+                "title": "MOPOLEE Cinema",
+            },
+        }
+        try:
+            ps_res = paystack_api_call("transaction/initialize", method="POST", payload=ps_payload)
+            auth_url = (ps_res.get("data") or {}).get("authorization_url")
+            if ps_res.get("status") is not True or not auth_url:
+                raise RuntimeError("Paystack did not return an authorization_url.")
+            return jsonify(checkout_url=auth_url, tx_ref=tx_ref)
+        except Exception:
+            with get_db_connection() as connection:
+                connection.execute(
+                    "UPDATE cinema_payments SET status = 'failed' WHERE tx_ref = ? AND status = 'pending'",
+                    (tx_ref,),
+                )
+            app.logger.exception("Paystack checkout creation failed.")
+            return cinema_api_error("Unable to start Paystack checkout right now.", 502)
 
     payload = {
         "tx_ref": tx_ref,
