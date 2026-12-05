@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Night of the Living Dead (1968) — 32 Episodes</title>
+  <style>
+    body { margin: 0; padding: 20px; background: #0c0f12; color: #fff; font-family: sans-serif; }
+    .wrap { max-width: 720px; margin: 0 auto; }
+    h1 { color: #ffb703; margin: 0 0 6px; font-size: 24px; }
+    .sub { color: #aaa; margin: 0 0 18px; font-size: 14px; }
+    video { width: 100%; aspect-ratio: 16/9; background: #000; border-radius: 14px; border: 1px solid #333; }
+    .now { margin: 12px 0 18px; font-weight: 700; color: #ffb703; }
+    .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .ep { background: #181c22; color: #fff; border: 1px solid #2e3440; border-radius: 10px; padding: 12px 6px; font-weight: 600; cursor: pointer; }
+    .ep.active { background: #ffb703; color: #0c0f12; border-color: #ffb703; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Night of the Living Dead (1968)</h1>
+    <p class="sub">Full Colorized Edition • 32 Episodes</p>
+    <video id="player" controls playsinline src="https://archive.org"></video>
+    <div class="now" id="nowPlaying">Now Playing: Episode 1</div>
+    <div class="grid" id="epGrid"></div>
+  </div>
+  <script>
+    const grid = document.getElementById("epGrid");
+    const player = document.getElementById("player");
+    const now = document.getElementById("nowPlaying");
+    for (let i = 1; i <= 32; i++) {
+      const btn = document.createElement("button");
+      btn.className = "ep" + (i === 1 ? " active" : "");
+      btn.textContent = "Episode " + i;
+      btn.onclick = () => {
+        document.querySelectorAll(".ep").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const num = String(i).padStart(2, "0");
+        player.src = "https://archive.org";
+        now.textContent = "Now Playing: Episode " + i;
+        player.play();
+      };
+      grid.appendChild(btn);
+    }
+  </script>
+</body>
+</html>

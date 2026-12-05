@@ -1606,9 +1606,7 @@ def notld_page():
     return send_from_directory(os.path.dirname(os.path.abspath(__file__)), "night-of-the-living-dead.html")
 
 
-@app.route("/notld", methods=["GET"])
-def notld_cinema_page():
-    return send_from_directory(os.path.dirname(os.path.abspath(__file__)), "night-of-the-living-dead.html")
+
 
 @app.route("/notld-video/<filename>", methods=["GET", "HEAD"])
 def notld_video_stream(filename):
