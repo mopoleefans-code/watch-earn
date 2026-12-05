@@ -312,7 +312,7 @@
 
   <!-- Compact Fixed-Height Video Box (Overrides styles.css) -->
   <div style="width:100%;height:210px !important;max-height:210px !important;background:#000;border-radius:10px;overflow:hidden;border:1px solid #333;position:relative;">
-    <video id="netflixPlayer" controls playsinline preload="metadata" poster="/cinema-media/ep_01.jpg" src="https://archive.org/download/NightOfTheLivingDead1968_201303/Night_of_the_Living_Dead_1968_512kb.mp4" style="width:100% !important;height:210px !important;max-height:210px !important;object-fit:contain !important;display:block;background:#000;"></video>
+    <video id="netflixPlayer" controls playsinline preload="metadata" poster="/static/cinema_media/ep_01.jpg" src="https://upload.wikimedia.org/wikipedia/commons/transcoded/9/9e/Night_of_the_Living_Dead_%281968%29.webm/Night_of_the_Living_Dead_%281968%29.webm.480p.vp9.webm" style="width:100% !important;height:210px !important;max-height:210px !important;object-fit:contain !important;display:block;background:#000;"></video>
   </div>
 
   <div id="netflixNow" style="color:#ffb703;font-weight:700;font-size:13px;margin:10px 0;">Now Playing: Episode 1</div>
@@ -345,8 +345,8 @@
       b.style.color = "#0c0f12";
       b.style.border = "none";
       const num = String(i).padStart(2, "0");
-      player.poster = "/cinema-media/ep_" + num + ".jpg";
-      player.src = "https://archive.org/download/NightOfTheLivingDead1968_201303/Night_of_the_Living_Dead_1968_512kb.mp4#t=" + ((parseInt(num, 10) - 1) * 180);
+      player.poster = "/static/cinema_media/ep_" + num + ".jpg";
+      player.src = "https://upload.wikimedia.org/wikipedia/commons/transcoded/9/9e/Night_of_the_Living_Dead_%281968%29.webm/Night_of_the_Living_Dead_%281968%29.webm.480p.vp9.webm#t=" + ((parseInt(num, 10) - 1) * 180);
       now.textContent = "Now Playing: Episode " + i;
       player.play();
     };
