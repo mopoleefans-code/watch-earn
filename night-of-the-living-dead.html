@@ -20,7 +20,7 @@
   <div class="wrap">
     <h1>Night of the Living Dead (1968)</h1>
     <p class="sub">Full Colorized Edition • 32 Episodes</p>
-    <video id="player" controls playsinline src="https://archive.org"></video>
+    <video id="player" controls playsinline src="https://archive.org/download/NightOfTheLivingDead1968_201303/Night_of_the_Living_Dead_1968_512kb.mp4"></video>
     <div class="now" id="nowPlaying">Now Playing: Episode 1</div>
     <div class="grid" id="epGrid"></div>
   </div>
@@ -36,7 +36,7 @@
         document.querySelectorAll(".ep").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
         const num = String(i).padStart(2, "0");
-        player.src = "https://archive.org";
+        player.src = "https://archive.org/download/NightOfTheLivingDead1968_201303/Night_of_the_Living_Dead_1968_512kb.mp4";
         now.textContent = "Now Playing: Episode " + i;
         player.play();
       };
