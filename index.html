@@ -302,9 +302,63 @@
             <div class="panel-head">
               <div>
                 <p class="eyebrow">Mopolee collection</p>
-                <h2 id="cinema-library-title">Films for everyone</h2>
+                <div id="netflix-cinema-view" style="width:100%;max-width:100%;box-sizing:border-box;background:#0c0f12;color:#fff;border-radius:14px;padding:14px;margin:12px 0;border:1px solid #2a2a34;">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+    <div>
+      <span style="background:#e50914;color:#fff;font-size:10px;font-weight:800;padding:3px 7px;border-radius:4px;">32 EPISODES</span>
+      <h3 style="font-size:18px;font-weight:800;margin:6px 0 2px;color:#ffb703;">Night of the Living Dead (1968)</h3>
+    </div>
+  </div>
+
+  <!-- Compact Fixed-Height Video Box (Overrides styles.css) -->
+  <div style="width:100%;height:210px !important;max-height:210px !important;background:#000;border-radius:10px;overflow:hidden;border:1px solid #333;position:relative;">
+    <video id="netflixPlayer" controls playsinline preload="metadata" poster="/cinema-media/ep_01.jpg" src="https://archive.org/download/NightOfTheLivingDead1968_201303/Night_of_the_Living_Dead_1968_512kb.mp4" style="width:100% !important;height:210px !important;max-height:210px !important;object-fit:contain !important;display:block;background:#000;"></video>
+  </div>
+
+  <div id="netflixNow" style="color:#ffb703;font-weight:700;font-size:13px;margin:10px 0;">Now Playing: Episode 1</div>
+
+  <!-- Clean 4-Column Episode Buttons -->
+  <div id="netflixEpGrid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-height:200px;overflow-y:auto;"></div>
+</div>
+
+<script>
+(function(){
+  const g = document.getElementById("netflixEpGrid");
+  const player = document.getElementById("netflixPlayer");
+  const now = document.getElementById("netflixNow");
+  if (!g || !player) return;
+
+  for (let i = 1; i <= 32; i++) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = "Ep " + i;
+    b.style.cssText = i === 1
+      ? "background:#ffb703;color:#0c0f12;border:none;padding:9px 2px;border-radius:6px;font-weight:700;font-size:12px;cursor:pointer;"
+      : "background:#181c22;color:#fff;border:1px solid #333;padding:9px 2px;border-radius:6px;font-weight:600;font-size:12px;cursor:pointer;";
+    b.onclick = function() {
+      Array.from(g.children).forEach(x => {
+        x.style.background = "#181c22";
+        x.style.color = "#fff";
+        x.style.border = "1px solid #333";
+      });
+      b.style.background = "#ffb703";
+      b.style.color = "#0c0f12";
+      b.style.border = "none";
+      const num = String(i).padStart(2, "0");
+      player.poster = "/cinema-media/ep_" + num + ".jpg";
+      player.src = "https://archive.org/download/NightOfTheLivingDead1968_201303/Night_of_the_Living_Dead_1968_512kb.mp4#t=" + ((parseInt(num, 10) - 1) * 180);
+      now.textContent = "Now Playing: Episode " + i;
+      player.play();
+    };
+    g.appendChild(b);
+  }
+})();
+</script>
+<h2 id="cinema-library-title">Films for everyone</h2>
               </div>
               <p class="cinema-library-note">New films are added by the catalogue owner.</p>
+            </div>
+            <div>
             </div>
             <p id="cinema-library-status" class="cinema-library-status" role="status">Loading films...</p>
             <div id="cinema-library-grid" class="feature-grid"></div>
@@ -342,7 +396,7 @@
             </section>
           </section>
 
-          <div class="feature-grid"><article class='media-card' onclick="location.href='/episodes/episode1/index.html'" style='cursor:pointer'><div class='media-poster'><h2>Episode 1</h2></div><div class='media-meta'><div><strong>THE MAN NOBODY KNOWS</strong><small>A HARD LIFE</small></div><span class='status active'>WATCH</span></div></article><article class='media-card' onclick="location.href='/episodes/episode2/index.html'" style='cursor:pointer'><div class='media-poster'><h2>Episode 2</h2></div><div class='media-meta'><div><strong>THE MAN NOBODY KNOWS</strong><small>BETRAYED</small></div><span class='status active'>WATCH</span></div></article><article class='media-card' onclick="location.href='/episodes/episode3/index.html'" style='cursor:pointer'><div class='media-poster'><h2>Episode 3</h2></div><div class='media-meta'><div><strong>THE MAN NOBODY KNOWS</strong><small>ROCK BOTTOM</small></div><span class='status active'>WATCH</span></div></article><article class='media-card' onclick="location.href='/episodes/episode4/index.html'" style='cursor:pointer'><div class='media-poster'><h2>Episode 4</h2></div><div class='media-meta'><div><strong>THE MAN NOBODY KNOWS</strong><small>THE SECRET</small></div><span class='status active'>WATCH</span></div></article><article class='media-card' onclick="location.href='/episodes/episode5/index.html'" style='cursor:pointer'><div class='media-poster'><h2>Episode 5</h2></div><div class='media-meta'><div><strong>THE MAN NOBODY KNOWS</strong><small>THE TURNAROUND</small></div><span class='status active'>WATCH</span></div></article><article class='media-card' onclick="location.href='/episodes/episode6/index.html'" style='cursor:pointer'><div class='media-poster'><h2>Episode 6</h2></div><div class='media-meta'><div><strong>THE MAN NOBODY KNOWS</strong><small>Episode 6</small></div><span class='status active'>WATCH</span></div></article><article class='media-card' onclick="location.href='/episodes/episode7/index.html'" style='cursor:pointer'><div class='media-poster'><h2>Episode 7</h2></div><div class='media-meta'><div><strong>THE MAN NOBODY KNOWS</strong><small>Episode 7</small></div><span class='status active'>WATCH</span></div></article><article class='media-card' onclick="location.href='/episodes/episode8/index.html'" style='cursor:pointer'><div class='media-poster'><h2>Episode 8</h2></div><div class='media-meta'><div><strong>THE MAN NOBODY KNOWS</strong><small>Episode 8</small></div><span class='status active'>WATCH</span></div></article><article class='media-card' onclick="location.href='/episodes/episode9/index.html'" style='cursor:pointer'><div class='media-poster'><h2>Episode 9</h2></div><div class='media-meta'><div><strong>THE MAN NOBODY KNOWS</strong><small>Episode 9</small></div><span class='status active'>WATCH</span></div></article><article class='media-card' onclick="location.href='/episodes/episode10/index.html'" style='cursor:pointer'><div class='media-poster'><h2>Episode 10</h2></div><div class='media-meta'><div><strong>THE MAN NOBODY KNOWS</strong><small>Episode 10</small></div><span class='status active'>WATCH</span></div></article><div class="booking-panel">
+          <div class="feature-grid"><article class='media-card' onclick="location.href='/episodes/episode1/index.html'" style='cursor:pointer'><div class='media-poster'><h2>Episode 1</h2></div><div class='media-meta'><div><strong>THE MAN NOBODY KNOWS</strong><small>A HARD LIFE</small></div><span class='status active'>WATCH</span></div></article><article class='media-card' onclick="location.href='/episodes/episode2/index.html'" style='cursor:pointer'><div class='media-poster'><h2>Episode 2</h2></div><div class='media-meta'><div><strong>THE MAN NOBODY KNOWS</strong><small>BETRAYED</small></div><span class='status active'>WATCH</span></div></article><article class='media-card' onclick="location.href='/episodes/episode3/index.html'" style='cursor:pointer'><div class='media-poster'><h2>Episode 3</h2></div><div class='media-meta'><div><strong>THE MAN NOBODY KNOWS</strong><small>ROCK BOTTOM</small></div><span class='status active'>WATCH</span></div></article><article class='media-card' onclick="location.href='/episodes/episode4/index.html'" style='cursor:pointer'><div class='media-poster'><h2>Episode 4</h2></div><div class='media-meta'><div><strong>THE MAN NOBODY KNOWS</strong><small>THE SECRET</small></div><span class='status active'>WATCH</span></div></article><article class='media-card' onclick="location.href='/episodes/episode5/index.html'" style='cursor:pointer'><div class='media-poster'><h2>Episode 5</h2></div><div class='media-meta'><div><strong>THE MAN NOBODY KNOWS</strong><small>THE TURNAROUND</small></div><span class='status active'>WATCH</span></div></article><div class="booking-panel">
             <div class="panel-head">
               <h3>Reserve your seat</h3>
             </div>
@@ -350,9 +404,8 @@
               <label>
                 Movie
                 <select id="movie-select">
-                  <option>THE MAN NOBODY KNOWS</option>
-                  <option>THE MAN NOBODY KNOWS</option>
-                  <option>THE MAN NOBODY KNOWS</option>
+                  <option value="THE MAN NOBODY KNOWS">THE MAN NOBODY KNOWS</option>
+                  <option value="NIGHT OF THE LIVING DEAD (1968)">NIGHT OF THE LIVING DEAD (1968)</option>
                 </select>
               </label>
               <label>
@@ -419,7 +472,7 @@
             </div>
           </div>
 
-          <div class="feature-grid"><article class='media-card' onclick="location.href='/episodes/episode1/index.html'" style='cursor:pointer'><div class='media-poster'><h2>Episode 1</h2></div><div class='media-meta'><div><strong>THE MAN NOBODY KNOWS</strong><small>A HARD LIFE</small></div><span class='status active'>WATCH</span></div></article><article class='media-card' onclick="location.href='/episodes/episode2/index.html'" style='cursor:pointer'><div class='media-poster'><h2>Episode 2</h2></div><div class='media-meta'><div><strong>THE MAN NOBODY KNOWS</strong><small>BETRAYED</small></div><span class='status active'>WATCH</span></div></article><article class='media-card' onclick="location.href='/episodes/episode3/index.html'" style='cursor:pointer'><div class='media-poster'><h2>Episode 3</h2></div><div class='media-meta'><div><strong>THE MAN NOBODY KNOWS</strong><small>ROCK BOTTOM</small></div><span class='status active'>WATCH</span></div></article><article class='media-card' onclick="location.href='/episodes/episode4/index.html'" style='cursor:pointer'><div class='media-poster'><h2>Episode 4</h2></div><div class='media-meta'><div><strong>THE MAN NOBODY KNOWS</strong><small>THE SECRET</small></div><span class='status active'>WATCH</span></div></article><article class='media-card' onclick="location.href='/episodes/episode5/index.html'" style='cursor:pointer'><div class='media-poster'><h2>Episode 5</h2></div><div class='media-meta'><div><strong>THE MAN NOBODY KNOWS</strong><small>THE TURNAROUND</small></div><span class='status active'>WATCH</span></div></article><article class='media-card' onclick="location.href='/episodes/episode6/index.html'" style='cursor:pointer'><div class='media-poster'><h2>Episode 6</h2></div><div class='media-meta'><div><strong>THE MAN NOBODY KNOWS</strong><small>Episode 6</small></div><span class='status active'>WATCH</span></div></article><article class='media-card' onclick="location.href='/episodes/episode7/index.html'" style='cursor:pointer'><div class='media-poster'><h2>Episode 7</h2></div><div class='media-meta'><div><strong>THE MAN NOBODY KNOWS</strong><small>Episode 7</small></div><span class='status active'>WATCH</span></div></article><article class='media-card' onclick="location.href='/episodes/episode8/index.html'" style='cursor:pointer'><div class='media-poster'><h2>Episode 8</h2></div><div class='media-meta'><div><strong>THE MAN NOBODY KNOWS</strong><small>Episode 8</small></div><span class='status active'>WATCH</span></div></article><article class='media-card' onclick="location.href='/episodes/episode9/index.html'" style='cursor:pointer'><div class='media-poster'><h2>Episode 9</h2></div><div class='media-meta'><div><strong>THE MAN NOBODY KNOWS</strong><small>Episode 9</small></div><span class='status active'>WATCH</span></div></article><article class='media-card' onclick="location.href='/episodes/episode10/index.html'" style='cursor:pointer'><div class='media-poster'><h2>Episode 10</h2></div><div class='media-meta'><div><strong>THE MAN NOBODY KNOWS</strong><small>Episode 10</small></div><span class='status active'>WATCH</span></div></article><div class="booking-panel">
+          <div class="feature-grid"><article class='media-card' onclick="location.href='/episodes/episode1/index.html'" style='cursor:pointer'><div class='media-poster'><h2>Episode 1</h2></div><div class='media-meta'><div><strong>THE MAN NOBODY KNOWS</strong><small>A HARD LIFE</small></div><span class='status active'>WATCH</span></div></article><article class='media-card' onclick="location.href='/episodes/episode2/index.html'" style='cursor:pointer'><div class='media-poster'><h2>Episode 2</h2></div><div class='media-meta'><div><strong>THE MAN NOBODY KNOWS</strong><small>BETRAYED</small></div><span class='status active'>WATCH</span></div></article><article class='media-card' onclick="location.href='/episodes/episode3/index.html'" style='cursor:pointer'><div class='media-poster'><h2>Episode 3</h2></div><div class='media-meta'><div><strong>THE MAN NOBODY KNOWS</strong><small>ROCK BOTTOM</small></div><span class='status active'>WATCH</span></div></article><article class='media-card' onclick="location.href='/episodes/episode4/index.html'" style='cursor:pointer'><div class='media-poster'><h2>Episode 4</h2></div><div class='media-meta'><div><strong>THE MAN NOBODY KNOWS</strong><small>THE SECRET</small></div><span class='status active'>WATCH</span></div></article><article class='media-card' onclick="location.href='/episodes/episode5/index.html'" style='cursor:pointer'><div class='media-poster'><h2>Episode 5</h2></div><div class='media-meta'><div><strong>THE MAN NOBODY KNOWS</strong><small>THE TURNAROUND</small></div><span class='status active'>WATCH</span></div></article><div class="booking-panel">
             <div class="panel-head">
               <h3>Convert funds</h3>
             </div>

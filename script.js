@@ -211,6 +211,60 @@ document.addEventListener('DOMContentLoaded', () => {
       return result;
     };
 
+    const notldBuyButton = document.getElementById('notld-buy-button');
+    const notldPaymentStatus = document.getElementById('notld-payment-status');
+
+    const notldFullMovie = document.getElementById('notld-full-movie');
+    const notldEpisodeSelect = document.getElementById('notld-episode-select');
+
+    if (notldBuyButton && notldPaymentStatus && notldFullMovie) {
+      notldBuyButton.textContent = 'Watch Selected Episode — FREE';
+
+      if (!notldEpisodeSelect) {
+        throw new Error('Episode selector is missing from the page.');
+      }
+
+      for (let episode = 2; episode <= 32; episode++) {
+        const option = document.createElement('option');
+        option.value = String(episode);
+        option.textContent = `Episode ${episode}`;
+        notldEpisodeSelect.appendChild(option);
+      }
+
+      const loadNotldEpisode = () => {
+        const episode = String(Number(notldEpisodeSelect.value)).padStart(2, '0');
+        notldFullMovie.src = `/cinema-episodes/episode_${episode}.mp4`;
+        notldFullMovie.load();
+        notldPaymentStatus.textContent = `Episode ${Number(episode)} selected — FREE.`;
+      };
+
+      notldEpisodeSelect.addEventListener('change', loadNotldEpisode);
+      loadNotldEpisode();
+      notldPaymentStatus.textContent = 'Free full movie. Sign in to watch.';
+
+      notldBuyButton.addEventListener('click', () => {
+        notldFullMovie.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        const playback = notldFullMovie.play();
+        if (playback && typeof playback.catch === 'function') {
+          playback.catch(() => {
+            notldPaymentStatus.textContent = 'Tap the play control to start. Sign in if prompted.';
+          });
+        }
+      });
+
+      notldFullMovie.addEventListener('error', () => {
+        notldPaymentStatus.textContent = 'Could not load the movie. Sign in and check your connection.';
+      });
+
+      cinemaApi('/api/cinema/night-of-living-dead/access')
+        .then(() => {
+          notldPaymentStatus.textContent = 'All 32 episodes are free. Choose an episode and enjoy watching.';
+        })
+        .catch(() => {
+          notldPaymentStatus.textContent = 'Sign in to watch this free movie.';
+        });
+    }
+
     const loadCinemaFilms = async () => {
       showCinemaStatus(cinemaLibraryStatus, 'Loading films...');
       try {
