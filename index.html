@@ -312,7 +312,7 @@
 
   <!-- Compact Fixed-Height Video Box (Overrides styles.css) -->
   <div style="width:100%;height:210px !important;max-height:210px !important;background:#000;border-radius:10px;overflow:hidden;border:1px solid #333;position:relative;">
-    <video id="netflixPlayer" controls playsinline preload="metadata" poster="/static/cinema_media/ep_01.jpg" src="https://archive.orgt=0,180" style="width:100% !important;height:210px !important;max-height:210px !important;object-fit:contain !important;display:block;background:#000;"></video>
+    <video id="netflixPlayer" controls playsinline preload="metadata" poster="/static/cinema_media/ep_01.jpg" src="https://archive.org" style="width:100% !important;height:210px !important;max-height:210px !important;object-fit:contain !important;display:block;background:#000;"></video>
   </div>
 
   <div id="netflixNow" style="color:#ffb703;font-weight:700;font-size:13px;margin:10px 0;">Now Playing: Episode 1</div>
@@ -346,7 +346,7 @@
       b.style.border = "none";
       const num = String(i).padStart(2, "0");
       player.poster = "/static/cinema_media/ep_" + num + ".jpg";
-      const s = (i - 1) * 180; player.src = "https://archive.orgt=" + s + "," + (s + 180);
+      const s = (i - 1) * 180; player.src = "https://archive.org" + s + "," + (s + 180);
       now.textContent = "Now Playing: Episode " + i;
       player.play();
     };
