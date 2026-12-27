@@ -346,7 +346,7 @@
       b.style.border = "none";
       const num = String(i).padStart(2, "0");
       player.poster = "/cinema-media/ep_" + num + ".jpg";
-      const s = (i - 1) * 180; player.src = "/cinema-media/episode_01.mp4#t=" + s + "," + (s + 180);
+      player.src = "/cinema-media/episode_" + num + ".mp4";
       now.textContent = "Now Playing: Episode " + i;
       player.play();
     };
