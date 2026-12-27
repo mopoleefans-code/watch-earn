@@ -235,7 +235,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const episode = String(Number(notldEpisodeSelect.value)).padStart(2, '0');
         const epIndex = Math.max(1, parseInt(episode, 10) || 1);
         const startSec = (epIndex - 1) * 180;
-        notldFullMovie.src = `https://archive.org/download/NightOfTheLivingDead1968_201303/Night_of_the_Living_Dead_1968_512kb.mp4#t=${startSec},${startSec + 180}`;
+        notldFullMovie.src = `https://dn710001.ca.archive.org/0/items/PCTV214716944-WALK_THE_PLANK_Halloween_Special_Night_of_the_Living_Dead_9-20-23/16944-WALK_THE_PLANK_Halloween_Special_Night_of_the_Living_Dead_9-20-23.mp4#t=${startSec},${startSec + 180}`;
         notldFullMovie.load();
         notldPaymentStatus.textContent = `Episode ${Number(episode)} selected — FREE.`;
       };
