@@ -617,6 +617,8 @@ def home():
         }});
     </script>
 <div style="text-align:center;margin:18px 0;"><a href="/notld" style="display:inline-block;background:#ffb703;color:#0c0f12;font-weight:700;padding:14px 22px;border-radius:12px;text-decoration:none;font-size:15px;">🎬 Watch Night of the Living Dead (1968) — 32 Episodes</a></div>
+<div style="text-align:center;margin:12px 0;"><a href="/man-who-knew-too-much" style="display:inline-block;background:#00b4d8;color:#0c0f12;font-weight:700;padding:14px 22px;border-radius:12px;text-decoration:none;font-size:15px;">🎬 Watch The Man Who Knew Too Much (1934) — 32 Episodes</a></div>
+<div style="text-align:center;margin:12px 0;"><a href="/dead-things" style="display:inline-block;background:#2ad4ac;color:#0c0f12;font-weight:700;padding:14px 22px;border-radius:12px;text-decoration:none;font-size:15px;">🎬 Watch Dead Things — 3 Episodes</a></div>
 </body>
 </html>
 """
@@ -677,9 +679,15 @@ def protected_notld_episode(filename):
     episode_directory = os.path.join(
         PROJECT_DIRECTORY, "cinema_media", "night_of_living_dead_episodes"
     )
-    return send_from_directory(
-        episode_directory, filename, conditional=True, max_age=0
-    )
+    local_file = os.path.join(episode_directory, filename)
+    if os.path.isfile(local_file):
+        return send_from_directory(
+            episode_directory, filename, conditional=True, max_age=0
+        )
+    ep_num = int(filename.split("_")[1].split(".")[0])
+    start_sec = (ep_num - 1) * 180
+    stream_url = f"https://wikimedia.org{start_sec},{start_sec + 180}"
+    return redirect(stream_url, code=302)
 
 
 def cinema_storage_ready():
@@ -1611,6 +1619,18 @@ def notld_page():
 @app.route("/notld-video/<filename>", methods=["GET", "HEAD"])
 def notld_video_stream(filename):
     return send_from_directory(os.path.join(os.path.dirname(os.path.abspath(__file__)), "notld_separate"), filename)
+
+@app.route("/man-who-knew-too-much", methods=["GET"])
+def man_who_knew_too_much_page():
+    return send_from_directory(os.path.dirname(os.path.abspath(__file__)), "man-who-knew-too-much.html")
+
+@app.route("/dead-things", methods=["GET"])
+def dead_things_page():
+    return send_from_directory(os.path.dirname(os.path.abspath(__file__)), "dead-things.html")
+
+@app.route("/output_series/<path:filename>", methods=["GET"])
+def serve_output_series(filename):
+    return send_from_directory(os.path.join(os.path.dirname(os.path.abspath(__file__)), "output_series"), filename)
 
 
 
