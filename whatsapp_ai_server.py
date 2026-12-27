@@ -686,7 +686,7 @@ def protected_notld_episode(filename):
         )
     ep_num = int(filename.split("_")[1].split(".")[0])
     start_sec = (ep_num - 1) * 180
-    stream_url = f"https://wikimedia.org{start_sec},{start_sec + 180}"
+    stream_url = f"https:https://archive.org{start_sec},{start_sec + 180}"
     return redirect(stream_url, code=302)
 
 
