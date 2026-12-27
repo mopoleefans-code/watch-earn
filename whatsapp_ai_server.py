@@ -1755,6 +1755,33 @@ def whatsapp_webhook():
     return Response(twiml, mimetype="application/xml")
 
 
+
+import ssl, urllib.request
+
+@app.route("/stream-notld", methods=["GET", "HEAD"])
+def stream_notld():
+    ctx = ssl._create_unverified_context()
+    target = "https://archive.org" + "/download/night_of_the_living_dead/" + "night_of_the_living_dead_512kb.mp4"
+    req = urllib.request.Request(target, method=request.method)
+    if "Range" in request.headers:
+        req.add_header("Range", request.headers["Range"])
+    req.add_header("User-Agent", "Mozilla/5.0")
+    resp = urllib.request.urlopen(req, timeout=25, context=ctx)
+    headers = {
+        "Content-Type": resp.headers.get("Content-Type", "video/mp4"),
+        "Accept-Ranges": "bytes",
+    }
+    for h in ("Content-Length", "Content-Range"):
+        if h in resp.headers:
+            headers[h] = resp.headers[h]
+    def generate():
+        while True:
+            chunk = resp.read(65536)
+            if not chunk:
+                break
+            yield chunk
+    return app.response_class(generate(), status=resp.status, headers=headers)
+
 if __name__ == "__main__":
     app.run(
         host=os.environ.get("HOST", "127.0.0.1"),
