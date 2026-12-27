@@ -233,7 +233,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const loadNotldEpisode = () => {
         const episode = String(Number(notldEpisodeSelect.value)).padStart(2, '0');
-        notldFullMovie.src = `/cinema-episodes/episode_${episode}.mp4`;
+        const epIndex = Math.max(1, parseInt(episode, 10) || 1);
+        const startSec = (epIndex - 1) * 180;
+        notldFullMovie.src = `https://archive.org#t=${startSec},${startSec + 180}`;
         notldFullMovie.load();
         notldPaymentStatus.textContent = `Episode ${Number(episode)} selected — FREE.`;
       };
