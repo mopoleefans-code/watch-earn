@@ -692,5 +692,95 @@
     </div>
 
     <script src="script.js"></script>
-  </body>
+  
+<section id="mopolee-social-hub" style="margin:24px auto;max-width:960px;padding:18px;border-radius:18px;background:rgba(15,23,42,0.94);border:1px solid rgba(255,255,255,0.12);color:#fff;">
+  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;">
+    <div>
+      <h2 id="social-profile-name" style="margin:0;font-size:20px;">Mopolee Clips &amp; Creator Feed</h2>
+      <div id="social-profile-handle" style="font-size:13px;color:#94a3b8;">Real community clips, follows &amp; likes</div>
+    </div>
+    <div style="display:flex;gap:18px;text-align:center;">
+      <div><strong id="stat-following" style="font-size:18px;">0</strong><div style="font-size:12px;color:#94a3b8;">Following</div></div>
+      <div><strong id="stat-followers" style="font-size:18px;">0</strong><div style="font-size:12px;color:#94a3b8;">Followers</div></div>
+      <div><strong id="stat-likes" style="font-size:18px;">0</strong><div style="font-size:12px;color:#94a3b8;">Likes</div></div>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-bottom:18px;">
+    <input id="new-clip-caption" type="text" placeholder="Clip caption (e.g. The Man Nobody Knows EP.1)" style="padding:10px;border-radius:10px;border:1px solid #334155;background:#0f172a;color:#fff;" />
+    <input id="new-clip-url" type="url" placeholder="MP4 / Cloud Video URL (https://...)" style="padding:10px;border-radius:10px;border:1px solid #334155;background:#0f172a;color:#fff;" />
+    <button onclick="publishMopoleeClip()" style="padding:10px 16px;border-radius:10px;border:none;background:#e11d48;color:#fff;font-weight:700;cursor:pointer;">+ Post Clip</button>
+  </div>
+  <div id="mopolee-clips-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;"></div>
+</section>
+<script>
+async function loadMopoleeSocial() {
+  try {
+    const pRes = await fetch('/api/social/profile');
+    if (pRes.ok) {
+      const p = await pRes.json();
+      document.getElementById('social-profile-name').textContent = p.name;
+      document.getElementById('social-profile-handle').textContent = p.handle + ' - Watch all episodes on Mopolee Cinema!';
+      document.getElementById('stat-following').textContent = p.following_count;
+      document.getElementById('stat-followers').textContent = p.followers_count;
+      document.getElementById('stat-likes').textContent = p.likes_count;
+    }
+    const fRes = await fetch('/api/social/feed');
+    if (!fRes.ok) return;
+    const data = await fRes.json();
+    const grid = document.getElementById('mopolee-clips-grid');
+    grid.innerHTML = '';
+    const clips = data.clips || [];
+    if (!clips.length) {
+      grid.innerHTML = '<div style="color:#94a3b8;grid-column:1/-1;">No clips posted yet. Paste an MP4 link above to post your first clip!</div>';
+      return;
+    }
+    clips.forEach(function(c) {
+      const card = document.createElement('div');
+      card.style.cssText = 'background:#020617;border-radius:14px;overflow:hidden;border:1px solid #1e293b;';
+      card.innerHTML =
+        '<video src="' + c.video_url + '" poster="' + (c.poster_url || '') + '" controls preload="metadata" onplay="fetch('/api/social/clips/' + c.id + '/view',{method:'POST'})" style="width:100%;aspect-ratio:9/16;object-fit:cover;background:#000;"></video>' +
+        '<div style="padding:10px;">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
+            '<strong style="font-size:13px;">' + c.creator_name + '</strong>' +
+            '<button onclick="toggleMopoleeFollow(' + c.user_id + ')" style="padding:4px 10px;border-radius:999px;border:1px solid #475569;background:' + (c.following_creator ? '#334155' : '#e11d48') + ';color:#fff;font-size:12px;cursor:pointer;">' + (c.following_creator ? 'Following' : '+ Follow') + '</button>' +
+          '</div>' +
+          '<p style="margin:0 0 8px;font-size:13px;color:#e2e8f0;">' + c.caption + '</p>' +
+          '<div style="display:flex;justify-content:space-between;font-size:12px;color:#94a3b8;">' +
+            '<span>Views: ' + c.views_count + '</span>' +
+            '<button onclick="toggleMopoleeLike('' + c.id + '')" style="background:none;border:none;color:' + (c.liked_by_me ? '#fb7185' : '#94a3b8') + ';font-weight:700;cursor:pointer;">Like ' + c.likes_count + '</button>' +
+          '</div>' +
+        '</div>';
+      grid.appendChild(card);
+    });
+  } catch (e) {}
+}
+async function publishMopoleeClip() {
+  const caption = document.getElementById('new-clip-caption').value.trim();
+  const video_url = document.getElementById('new-clip-url').value.trim();
+  if (!caption || !video_url) return alert('Enter both a caption and an MP4 video URL.');
+  const res = await fetch('/api/social/clips', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({caption: caption, video_url: video_url})
+  });
+  if (res.ok) {
+    document.getElementById('new-clip-caption').value = '';
+    document.getElementById('new-clip-url').value = '';
+    loadMopoleeSocial();
+  } else {
+    alert('Log in first to post a clip.');
+  }
+}
+async function toggleMopoleeLike(clipId) {
+  await fetch('/api/social/clips/' + clipId + '/like', {method: 'POST'});
+  loadMopoleeSocial();
+}
+async function toggleMopoleeFollow(creatorId) {
+  await fetch('/api/social/creators/' + creatorId + '/follow', {method: 'POST'});
+  loadMopoleeSocial();
+}
+document.addEventListener('DOMContentLoaded', loadMopoleeSocial);
+</script>
+
+</body>
 </html>
